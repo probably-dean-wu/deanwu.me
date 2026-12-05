@@ -1,5 +1,21 @@
 # Files in this folder have a fingerprint in their name that changes whenever their content does,
 # so browsers can safely keep them for a year.
-<IfModule mod_headers.c>
-  Header set Cache-Control "public, max-age=31536000, immutable"
+#
+# The rule goes by the type of file being sent, not by the folder. A rule for the whole folder also put the
+# one-year label on "not found" and "forbidden" answers, which browsers and the CDN could then keep for a year.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType application/x-javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
+  ExpiresByType image/gif "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  # Error pages are never kept (repeated from ../.htaccess in case this file's list replaces that one).
+  ExpiresByType text/html "access plus 0 seconds"
 </IfModule>

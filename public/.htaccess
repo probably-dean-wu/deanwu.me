@@ -1,5 +1,37 @@
 # The pages of this site live inside the React app, so send any path that is not a real file to index.html.
 RewriteEngine On
+
+# Except paths that look like a file (they end in .something) or point into /assets/. Those are never pages, so a
+# missing one must stay a plain "not found". The names of the files in /assets/ can be worked out in advance from
+# the public source code: if a missing one were answered with the home page, anyone could ask for the next
+# version's files before they are uploaded, the CDN would keep that wrong answer, and visitors would get a blank
+# page. (This also means a page address can never end in .something.)
+RewriteRule (^assets/|\.[A-Za-z0-9]+$) - [L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule . /index.html [L]
+
+# Pages and error pages are checked with the server on every visit, so an old or wrong one is never kept.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# Instructions for the browser that limit what an attacker could do to people visiting this site.
+<IfModule mod_headers.c>
+  # Only ever connect over HTTPS, remembered for a year, so nobody on the network can alter the page on its way.
+  Header always set Strict-Transport-Security "max-age=31536000"
+  # Never show this site inside a frame on another site, where a hidden copy could trick people into clicking.
+  Header always set X-Frame-Options "DENY"
+  # Use every file as the type the server says it is, instead of guessing.
+  Header always set X-Content-Type-Options "nosniff"
+  # Don't tell other sites which page a visitor came from.
+  Header always set Referrer-Policy "same-origin"
+  # Keep this window separate from the windows of other sites that open it.
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  # The site never uses these device features, so nothing running on it can ask for them.
+  Header always set Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+  # What a page may load and run. The build fills this line in: see contentSecurityPolicy in vite.config.js.
+  Header always set Content-Security-Policy "CSP_FROM_BUILD"
+</IfModule>
