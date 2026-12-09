@@ -16,7 +16,7 @@ export default function Contact() {
         <dt>Email</dt>
         <dd><a href={`mailto:${person.email}`}>{person.email}</a></dd>
         <dt>LinkedIn</dt>
-        <dd><A href="https://www.linkedin.com/in/dean-wu-86ba0b252/">dean-wu-86ba0b252</A></dd>
+        <dd><A href="https://www.linkedin.com/in/deanwume/">deanwume</A></dd>
         <dt>GitHub</dt>
         <dd><A href="https://github.com/probably-dean-wu">probably-dean-wu</A></dd>
         <dt>X</dt>

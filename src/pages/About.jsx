@@ -21,7 +21,7 @@ export default function About() {
         You're always welcome to email me at <a href="mailto:thisisdeanwu@gmail.com">thisisdeanwu@gmail.com</a> and
         say hello. You can also find me on <A href="https://twitter.com/Dean_Wu1">X</A>,{' '}
         <A href="https://github.com/probably-dean-wu">GitHub</A> and{' '}
-        <A href="https://www.linkedin.com/in/dean-wu-86ba0b252/">LinkedIn</A>.
+        <A href="https://www.linkedin.com/in/deanwume/">LinkedIn</A>.
       </p>
 
       <h2>Hardware</h2>
