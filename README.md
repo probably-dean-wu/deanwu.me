@@ -21,10 +21,18 @@ npm run preview  # serve the production build
 
 - `404.html`, which any other address gets with a 404 status
 - a Markdown copy of each page (`about.md`, and `index.html.md` for the home page), also served at the page's own address to requests with `Accept: text/markdown`
-- `sitemap.xml` and `llms.txt`
+- `sitemap.xml`, with the date each page last changed (from git: the newest commit to the page's file and everything it imports), and `llms.txt`
 - a `Link` header for each page in `.htaccess`, pointing to its Markdown copy and to `llms.txt`
+- `mcp.php`, given the page list, and the card that describes it at `.well-known/mcp/server-card.json`
 
 To add a page, add it to `src/site.js` (title, description) and to `routes` in `src/App.jsx`; the build stops with an error if the two lists differ or a page does not have exactly one `<h1>`.
+
+## For AI agents
+
+Besides the Markdown copies and `llms.txt`, agents can use the site's tools in two ways. Both list the pages, return any page as Markdown and give contact details, and both take their tool descriptions from `src/site.js`:
+
+- **WebMCP**, for an agent working in the visitor's browser: `src/components/AgentTools.jsx` registers the tools when the page loads.
+- **An MCP server** at `https://deanwu.me/mcp`, for agents such as Claude Desktop: `public/mcp.php`, a small read-only PHP script that the web host runs. It speaks MCP 2026-07-28 and the earlier versions that start with `initialize`. Its card is at `/.well-known/mcp/server-card.json`. Raise `version` in `mcpServer` (`src/site.js`) when the tools change. `npm start` and `npm run preview` don't run PHP; to try it locally, serve `build/` with Apache and PHP (for example the `php:8.3-apache` Docker image with `mod_rewrite` and `AllowOverride All`).
 
 ## Resume
 
@@ -48,7 +56,7 @@ src/
   data/        project, experience and award listings
   images/      images bundled by Vite
   index.css    all site styles
-public/        files served as-is (resume PDF, favicons, .htaccess)
+public/        files served as-is (resume PDF, favicons, .htaccess, mcp.php)
 resume/        LaTeX source of the resume
 scripts/       build-resume.mjs (`npm run resume`) and prerender.mjs (part of `npm run build`)
 ```

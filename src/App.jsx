@@ -11,6 +11,8 @@ import Elevator from './pages/Elevator';
 import Experience from './pages/Experience';
 import Awards from './pages/Awards';
 import Resume from './pages/Resume';
+import Contact from './pages/Contact';
+import Terms from './pages/Terms';
 import Notes from './pages/notes/Notes';
 import IntroToProof from './pages/notes/IntroToProof';
 import SetsAndPropositions from './pages/notes/SetsAndPropositions';
@@ -32,6 +34,8 @@ export const routes = {
   '/intro-to-proof': IntroToProof,
   '/sets-and-propositions': SetsAndPropositions,
   '/logic': Logic,
+  '/contact': Contact,
+  '/terms': Terms,
 };
 
 // The router is added around this by index.jsx in the browser, and by entry-server.jsx when the build writes the pages.

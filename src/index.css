@@ -259,7 +259,7 @@ li { margin-bottom: 0.5em; }
 /* Footer */
 .footer { margin-top: 120px; background: var(--bg-alt); color: var(--muted); font-size: 13px; }
 .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; max-width: 1080px; margin: 0 auto; padding: 20px 22px; }
-.footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.footer nav, .footer-end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .footer a { color: var(--text); }
 .footer p { margin: 0; }
 
