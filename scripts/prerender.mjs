@@ -191,11 +191,12 @@ const htaccess = readFileSync(htaccessFile, 'utf8');
 if (!htaccess.includes('# LINK_HEADERS_FROM_BUILD')) fail('public/.htaccess has no # LINK_HEADERS_FROM_BUILD line.');
 const linkHeaders = pages
   .map((page) => {
-    const pageLinks = `<${markdownPath(page)}>; rel=\\"alternate\\"; type=\\"text/markdown\\", </llms.txt>; rel=\\"describedby\\"; type=\\"text/plain\\"`;
-    const markdownLinks = `<${canonicalUrl(page)}>; rel=\\"canonical\\"; type=\\"text/html\\"`;
+    // One word with no spaces, so .htaccess needs no quotes around it (see the comment in public/.htaccess).
+    const pageLinks = `<${markdownPath(page)}>;rel="alternate";type="text/markdown",</llms.txt>;rel="describedby";type="text/plain"`;
+    const markdownLinks = `<${canonicalUrl(page)}>;rel="canonical";type="text/html"`;
     return [
-      `<Files "${fileFor(page)}">\n    Header set Link "${pageLinks}"\n  </Files>`,
-      `<Files "${markdownPath(page).slice(1)}">\n    Header set Link "${markdownLinks}"\n  </Files>`,
+      `<Files "${fileFor(page)}">\n    Header set Link ${pageLinks}\n  </Files>`,
+      `<Files "${markdownPath(page).slice(1)}">\n    Header set Link ${markdownLinks}\n  </Files>`,
     ].join('\n  ');
   })
   .join('\n  ');
