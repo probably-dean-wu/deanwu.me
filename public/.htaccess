@@ -3,9 +3,10 @@
 RewriteEngine On
 ErrorDocument 404 /404.html
 
-# Text files are UTF-8, so characters like "–" and "∀" arrive intact.
+# Text files are UTF-8, so characters like "–" and "∀" arrive intact. (LiteSpeed already knows .txt as text/plain
+# and keeps that over an AddType, so the charset of .txt files comes from AddDefaultCharset.)
 AddType "text/markdown; charset=utf-8" .md
-AddType "text/plain; charset=utf-8" .txt
+AddDefaultCharset UTF-8
 
 # AI agents that ask for Markdown (Accept: text/markdown) get a page's Markdown copy at the page's usual address.
 RewriteCond %{HTTP:Accept} text/markdown [NC]
@@ -30,20 +31,27 @@ RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^([a-z0-9-]+)$ /$1.html [L]
 
 # Pages, their Markdown copies and error pages are checked with the server on every visit, so an old or wrong one
-# is never kept.
+# is never kept. Expires lines don't reach error responses, so the "not found" page gets its header directly.
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType text/markdown "access plus 0 seconds"
 </IfModule>
+<IfModule mod_headers.c>
+  <Files "404.html">
+    Header always set Cache-Control "public, max-age=0"
+  </Files>
+</IfModule>
 
 # Links (RFC 8288) that agents can follow without reading the page: each page points to its Markdown copy and to
 # llms.txt, and each Markdown copy back to its page. The build writes one block per page in place of the next line.
+# The value is written without spaces or quotes around it, because LiteSpeed keeps the \ of an escaped quote.
 <IfModule mod_headers.c>
   # LINK_HEADERS_FROM_BUILD
-  # The same address can answer in HTML or Markdown, so caches must keep the two apart.
+  # The same address can answer in HTML or Markdown, so caches must keep the two apart. (merge, not append: a
+  # rewritten request passes through here twice.)
   <FilesMatch "\.(html|md)$">
-    Header append Vary Accept
+    Header merge Vary Accept
   </FilesMatch>
 </IfModule>
 
