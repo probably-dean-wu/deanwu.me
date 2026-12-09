@@ -11,10 +11,19 @@ export const person = {
   summary:
     'Computer science student at the University of Toronto who builds things with LLMs, game engines and small autonomous race cars.',
   email: 'thisisdeanwu@gmail.com',
-  // The profiles given to agents and in structured data (schema.org sameAs).
+  // The work profiles given to agents (llms.txt, the Markdown copies and the agent tools).
   profiles: [
     { name: 'GitHub', url: 'https://github.com/probably-dean-wu' },
     { name: 'LinkedIn', url: 'https://www.linkedin.com/in/dean-wu-86ba0b252/' },
+  ],
+  // Every account of Dean's: linked in the footer, and named in the structured data (schema.org sameAs) so search
+  // engines know they all belong to the same Dean Wu as this website.
+  socials: [
+    { name: 'Instagram', url: 'https://www.instagram.com/probably_dean_wu/' },
+    { name: 'Facebook', url: 'https://www.facebook.com/almighty.dean.wu' },
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/dean-wu-86ba0b252/' },
+    { name: 'X', url: 'https://twitter.com/Dean_Wu1' },
+    { name: 'GitHub', url: 'https://github.com/probably-dean-wu' },
   ],
 };
 
@@ -23,7 +32,8 @@ export const person = {
 export const pages = [
   {
     path: '/',
-    title: 'Dean Wu',
+    // Says who this Dean Wu is, so search results can tell him apart from other people with the same name.
+    title: 'Dean Wu – Computer Science Student, University of Toronto',
     description:
       'Dean Wu, computer science student at the University of Toronto. Projects, experience, awards and notes.',
     type: 'ProfilePage',
@@ -215,7 +225,7 @@ export function structuredData(page) {
         email: `mailto:${person.email}`,
         description: person.summary,
         affiliation: { '@type': 'CollegeOrUniversity', name: 'University of Toronto', url: 'https://www.utoronto.ca/' },
-        sameAs: person.profiles.map((profile) => profile.url),
+        sameAs: person.socials.map((profile) => profile.url),
       },
       {
         '@type': 'Organization',
