@@ -20,8 +20,10 @@ $siteJson = <<<'JSON'
 {"SITE_FROM_BUILD": true}
 JSON;
 $site = json_decode($siteJson, true);
-// The tools are sent on exactly as written. (As PHP arrays, an empty {} in a schema would come out as [].)
-$tools = json_decode($siteJson)->tools ?? [];
+// The tools and capabilities are sent on exactly as written. (As PHP arrays, an empty {} would come out as [].)
+$asWritten = json_decode($siteJson);
+$tools = $asWritten->tools ?? [];
+$capabilities = $asWritten->server->capabilities ?? null;
 
 const MAX_BODY_BYTES = 65536;
 const FIRST_MODERN_VERSION = '2026-07-28';
@@ -196,7 +198,7 @@ if ($metaVersion !== null || ($headerVersion !== null && is_modern_version($head
         case 'server/discover':
             $result = [
                 'supportedVersions' => $supported,
-                'capabilities' => ['tools' => ['listChanged' => false]],
+                'capabilities' => $capabilities,
                 'instructions' => $server['instructions'],
             ] + $cacheable;
             break;
@@ -229,7 +231,7 @@ switch ($method) {
         $requested = $params['protocolVersion'] ?? null;
         $result = [
             'protocolVersion' => in_array($requested, $legacyVersions, true) ? $requested : $legacyVersions[0],
-            'capabilities' => ['tools' => ['listChanged' => false]],
+            'capabilities' => $capabilities,
             'serverInfo' => $serverInfo,
             'instructions' => $server['instructions'],
         ];
