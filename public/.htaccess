@@ -3,9 +3,11 @@
 RewriteEngine On
 ErrorDocument 404 /404.html
 
-# Text files are UTF-8, so characters like "–" and "∀" arrive intact. (LiteSpeed already knows .txt as text/plain
-# and keeps that over an AddType, so the charset of .txt files comes from AddDefaultCharset.)
-AddType "text/markdown; charset=utf-8" .md
+# Text files are UTF-8, so characters like "–" and "∀" arrive intact. LiteSpeed puts AddDefaultCharset on every
+# text type; Apache only on text/html and text/plain, so Markdown gets its own AddCharset. (A charset written into
+# AddType would appear twice on LiteSpeed.)
+AddType text/markdown .md
+AddCharset UTF-8 .md
 AddDefaultCharset UTF-8
 
 # AI agents that ask for Markdown (Accept: text/markdown) get a page's Markdown copy at the page's usual address.
