@@ -1,7 +1,7 @@
 import Page from '../../components/Page';
 function Logic() {
   return (
-    <Page title="Logic">
+    <Page>
         <h1> Logic </h1>
         <p className='texttitle'> Quantifiers: </p>
         <ol className='textfont'>

@@ -3,7 +3,7 @@ import Page from '../../components/Page';
 
 export default function Notes() {
   return (
-    <Page title="Notes">
+    <Page>
       <h1>Notes</h1>
       <ul className="link-list">
         <li><Link to="/intro-to-proof">Introduction to Mathematical Proof</Link></li>

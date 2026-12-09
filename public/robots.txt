@@ -1,3 +1,12 @@
-# https://www.robotstxt.org/robotstxt.html
+# Rules for crawlers: https://www.rfc-editor.org/rfc/rfc9309
+# Every page may be crawled.
+#
+# Content-Signal (https://contentsignals.org/) says how the content may be used once it has been fetched:
+#   search=yes    search engines may index it and show links and short excerpts
+#   ai-input=yes  AI assistants may read it to answer a question, as with a search result
+#   ai-train=no   it may not be used to train or fine-tune AI models
 User-agent: *
-Disallow:
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+Sitemap: https://deanwu.me/sitemap.xml

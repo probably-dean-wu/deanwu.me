@@ -4,10 +4,14 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+// Only for the build of what browsers load. The build also makes a copy of the app for Node that writes each page's
+// HTML (scripts/prerender.mjs), and that copy has no index.html or .htaccess to change.
+const browserBuild = (config, { command, isSsrBuild }) => command === 'build' && !isSsrBuild;
+
 // The stylesheet is small, so put it straight into the page instead of making the browser fetch it before painting.
 const inlineCss = {
   name: 'inline-css',
-  apply: 'build',
+  apply: browserBuild,
   transformIndexHtml: {
     order: 'post',
     handler(html, { bundle }) {
@@ -27,6 +31,8 @@ const inlineCss = {
 // what someone who managed to inject content into a page would need to run.
 // Once the build has written its files, this works out the fingerprints and puts the finished policy in two places:
 // the header in build/.htaccess, and a <meta> tag in build/index.html that still applies if the header goes missing.
+// scripts/prerender.mjs then copies build/index.html into every page, tag included; the only inline script it adds
+// is structured data (JSON-LD), which browsers never run, so the policy needs no fingerprint for it.
 // To load something from another site later (fonts, an embed, analytics), add that site to the matching line below.
 const contentSecurityPolicy = () => {
   let outDir;
@@ -39,7 +45,7 @@ const contentSecurityPolicy = () => {
 
   return {
     name: 'content-security-policy',
-    apply: 'build',
+    apply: browserBuild,
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
     },
@@ -78,6 +84,8 @@ const contentSecurityPolicy = () => {
 // Keeps the old commands and folders: `npm start` serves on port 3000, `npm run build` writes to build/.
 export default defineConfig({
   plugins: [react(), inlineCss, contentSecurityPolicy()],
+  // The footer's copyright year in the HTML the build writes (see Footer.jsx).
+  define: { __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()) },
   server: { port: 3000 },
   // assetsInlineLimit 0: never bake small images into the JavaScript, which would delay the first paint.
   build: { outDir: 'build', assetsInlineLimit: 0 },

@@ -13,8 +13,12 @@ const links = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState(document.documentElement.dataset.theme);
+  // The page's HTML is written ahead of time, before anyone's theme is known, so the theme is read once React has
+  // taken over the page. Until then CSS shows the right icon (see .theme-toggle in index.css).
+  const [theme, setTheme] = useState(null);
   const { pathname } = useLocation();
+
+  useEffect(() => setTheme(document.documentElement.dataset.theme), []);
 
   // Close the mobile menu and start each page at the top.
   useEffect(() => {
@@ -46,7 +50,8 @@ export default function Navbar() {
           title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
           onClick={toggleTheme}
         >
-          {theme === 'dark' ? <Sun /> : <Moon />}
+          <Sun className="sun" />
+          <Moon className="moon" />
         </button>
         <button className="menu" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span />

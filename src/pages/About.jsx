@@ -5,7 +5,7 @@ const A = ({ href, children }) => <a href={href} target="_blank" rel="noreferrer
 
 export default function About() {
   return (
-    <Page title="About">
+    <Page>
       <h1>About me</h1>
       <p>
         Hello, I'm Dean. I've been studying computer science, making games and building websites since 2022.

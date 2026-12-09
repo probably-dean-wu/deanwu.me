@@ -1,21 +1,50 @@
-# The pages of this site live inside the React app, so send any path that is not a real file to index.html.
+# Each page is a file the build writes (scripts/prerender.mjs): /about is about.html, and its Markdown copy is
+# about.md (the home page's is index.html.md). Any other address gets 404.html with a "not found" status.
 RewriteEngine On
+ErrorDocument 404 /404.html
 
-# Except paths that look like a file (they end in .something) or point into /assets/. Those are never pages, so a
-# missing one must stay a plain "not found". The names of the files in /assets/ can be worked out in advance from
-# the public source code: if a missing one were answered with the home page, anyone could ask for the next
-# version's files before they are uploaded, the CDN would keep that wrong answer, and visitors would get a blank
-# page. (This also means a page address can never end in .something.)
+# Text files are UTF-8, so characters like "–" and "∀" arrive intact.
+AddType "text/markdown; charset=utf-8" .md
+AddType "text/plain; charset=utf-8" .txt
+
+# AI agents that ask for Markdown (Accept: text/markdown) get a page's Markdown copy at the page's usual address.
+RewriteCond %{HTTP:Accept} text/markdown [NC]
+RewriteRule ^$ /index.html.md [L]
+RewriteCond %{HTTP:Accept} text/markdown [NC]
+RewriteCond %{REQUEST_FILENAME}.md -f
+RewriteRule ^([a-z0-9-]+)$ /$1.md [L]
+
+# Paths that look like a file (they end in .something) or point into /assets/ are never pages, so a missing one
+# stays a plain "not found". The names of the files in /assets/ can be worked out in advance from the public source
+# code: if a missing one were answered with a page, anyone could ask for the next version's files before they are
+# uploaded, the CDN would keep that wrong answer, and visitors would get a blank page. (This also means a page
+# address can never end in .something.)
 RewriteRule (^assets/|\.[A-Za-z0-9]+$) - [L]
 
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule . /index.html [L]
+# /about/ goes to /about, the address the page is known by.
+RewriteRule ^([a-z0-9-]+)/$ /$1 [R=301,L]
 
-# Pages and error pages are checked with the server on every visit, so an old or wrong one is never kept.
+# /about is the file about.html. /index and /404 are not pages of their own.
+RewriteCond $1 !^(index|404)$
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^([a-z0-9-]+)$ /$1.html [L]
+
+# Pages, their Markdown copies and error pages are checked with the server on every visit, so an old or wrong one
+# is never kept.
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/markdown "access plus 0 seconds"
+</IfModule>
+
+# Links (RFC 8288) that agents can follow without reading the page: each page points to its Markdown copy and to
+# llms.txt, and each Markdown copy back to its page. The build writes one block per page in place of the next line.
+<IfModule mod_headers.c>
+  # LINK_HEADERS_FROM_BUILD
+  # The same address can answer in HTML or Markdown, so caches must keep the two apart.
+  <FilesMatch "\.(html|md)$">
+    Header append Vary Accept
+  </FilesMatch>
 </IfModule>
 
 # Instructions for the browser that limit what an attacker could do to people visiting this site.

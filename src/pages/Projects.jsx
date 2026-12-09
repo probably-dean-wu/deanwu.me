@@ -4,7 +4,7 @@ import { projects } from '../data/projects';
 
 export default function Projects() {
   return (
-    <Page title="Projects" wide>
+    <Page wide>
       <h1>Projects</h1>
       <p className="lead">Games, websites and hardware I've built.</p>
       <div className="grid spaced">

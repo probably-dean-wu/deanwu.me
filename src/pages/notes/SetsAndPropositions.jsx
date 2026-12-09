@@ -4,7 +4,7 @@ import Disjunction from "../../images/notes/disjunction.webp"
 import Negation from "../../images/notes/negation.webp"
 function SetsAndPropositions() {
   return (
-    <Page title="Sets and Propositions">
+    <Page>
           <h1> Sets and Propositions </h1>
 
           <p className='texttitle'> <b> Sets and Set Notation: </b> </p>
