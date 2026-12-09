@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { person } from '../site';
 
+// Dean's accounts (listed in site.js) and his email address. rel="me" says each account belongs to the person this
+// website is about.
 const socials = [
-  ['Instagram', 'https://www.instagram.com/probably_dean_wu/'],
-  ['Facebook', 'https://www.facebook.com/almighty.dean.wu'],
-  ['LinkedIn', 'https://www.linkedin.com/in/dean-wu-86ba0b252/'],
-  ['X', 'https://twitter.com/Dean_Wu1'],
-  ['GitHub', 'https://github.com/probably-dean-wu'],
-  ['Email', 'mailto:thisisdeanwu@gmail.com'],
+  ...person.socials.map(({ name, url }) => [name, url]),
+  ['Email', `mailto:${person.email}`],
 ];
 
 export default function Footer() {
@@ -20,7 +19,7 @@ export default function Footer() {
       <div className="footer-inner">
         <nav aria-label="Dean Wu elsewhere">
           {socials.map(([name, href]) => (
-            <a key={name} href={href} target="_blank" rel="noreferrer">{name}</a>
+            <a key={name} href={href} target="_blank" rel="noreferrer me">{name}</a>
           ))}
         </nav>
         <div className="footer-end">

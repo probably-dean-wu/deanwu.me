@@ -8,7 +8,7 @@ export default function Home() {
   return (
     <Page>
       <section className="intro">
-        <h1>Hi, I'm Dean.</h1>
+        <h1>Hi, I'm Dean Wu.</h1>
         <p>
           I'm a computer science student at the University of Toronto who builds things with LLMs, game engines
           and small autonomous race cars. When I'm not coding, I'm probably playing basketball, watching anime or
