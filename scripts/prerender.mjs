@@ -6,11 +6,14 @@
 //   about.html, ...   each page, served at /about by build/.htaccess
 //   404.html          what any other address gets, with a 404 status
 //   about.md, ...     a Markdown copy of each page (/index.html.md for the home page)
-//   sitemap.xml       the address of every page, for search engines
+//   sitemap.xml       the address of every page and when it last changed, for search engines
 //   llms.txt          a short guide to the site for language models (https://llmstxt.org)
 //   .htaccess         a Link header on each page pointing to its Markdown copy and llms.txt
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+//   mcp.php           the MCP server at /mcp, given the list of pages and tools
+//   .well-known/mcp/server-card.json and .well-known/ai-catalog.json, which tell agents where that server is
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import TurndownService from 'turndown';
@@ -20,15 +23,19 @@ const out = resolve(root, 'build');
 const serverOut = resolve(root, 'build-ssr');
 
 // A copy of the app that runs in Node, made with the same Vite settings, so image addresses match the real build.
-// It is only needed while this script runs.
+// It is only needed while this script runs. While making it, Vite reports which files each file imports; that
+// says which files make up each page (see "When each page last changed" below).
+const importsOf = new Map();
 process.on('exit', () => rmSync(serverOut, { recursive: true, force: true }));
 await build({
   root,
   logLevel: 'warn',
   build: { ssr: 'src/entry-server.jsx', outDir: serverOut, emptyOutDir: true, copyPublicDir: false },
+  plugins: [{ name: 'record-imports', moduleParsed: (info) => importsOf.set(info.id, info.importedIds) }],
 });
 const app = await import(pathToFileURL(resolve(serverOut, 'entry-server.js')).href);
 const { pages, notFound, person, siteUrl, fullTitle, canonicalUrl, markdownPath, headHtml, render, routePaths } = app;
+const { mcpServer, readTools, pageList, contactDetails, sourceUrl } = app;
 
 const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fileFor = (page) => (page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`);
@@ -153,12 +160,70 @@ for (const { page, appHtml } of rendered) {
   write(markdownPath(page).slice(1), `${yaml(front)}${body}\n\n* * *\n\n${contactLine}\n`);
 }
 
+// --- When each page last changed ---------------------------------------------------------------------------------
+
+// A page is its component in src/pages plus everything that imports (lists of projects, images, ...). It last
+// changed on the date of the newest commit that touched any of those files, or today if one has changes not yet
+// committed. src/site.js doesn't count: it holds every page's title, so a change there would date them all.
+// The dates go into sitemap.xml as <lastmod>, which tells search engines and agents what to fetch again.
+
+// Which file each address's page comes from, read from the imports and `routes` in App.jsx.
+const appSource = readFileSync(resolve(root, 'src/App.jsx'), 'utf8');
+const importedFrom = Object.fromEntries(
+  [...appSource.matchAll(/^import (\w+) from '(\.\/pages\/[^']+)';/gm)].map(([, name, from]) => [name, from])
+);
+const routesSource = appSource.match(/export const routes = \{([\s\S]*?)\};/)?.[1] ?? fail('App.jsx has no `routes`.');
+const pageComponent = Object.fromEntries([...routesSource.matchAll(/'([^']+)': (\w+)/g)].map(([, path, name]) => [path, name]));
+
+// Module IDs from Vite are full paths with forward slashes, sometimes followed by ?query.
+const sourceFile = (id) => (id.startsWith('\0') ? null : relative(root, id.replace(/\?.*$/, '')).replace(/\\/g, '/'));
+const moduleIds = [...importsOf.keys()];
+function filesOfPage(path) {
+  const from = importedFrom[pageComponent[path]] ?? fail(`App.jsx imports no page for ${path} from ./pages.`);
+  const start = moduleIds.find((id) => sourceFile(id)?.replace(/\.jsx?$/, '') === `src/${from.slice(2)}`);
+  if (!start) fail(`Vite did not report the file of ${path} (${from}).`);
+  const files = new Set();
+  const visit = (id) => {
+    const file = sourceFile(id);
+    if (!file || !file.startsWith('src/') || file === 'src/site.js' || files.has(file)) return;
+    files.add(file);
+    (importsOf.get(id) ?? []).forEach(visit);
+  };
+  visit(start);
+  return [...files];
+}
+
+// Git can only date files if the build has the whole history. A copy cloned with only the latest commit
+// (--depth 1, common on build servers) is fetched in full first. Without history, sitemap.xml has no dates.
+const git = (...args) =>
+  execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 120000 }).trim();
+function historyAvailable() {
+  try {
+    if (git('rev-parse', '--is-shallow-repository') === 'true') git('fetch', '--unshallow', '--quiet');
+    return git('rev-parse', '--is-shallow-repository') === 'false';
+  } catch {
+    return false;
+  }
+}
+const today = new Date().toISOString().slice(0, 10);
+const lastChanged = new Map();
+if (historyAvailable()) {
+  for (const page of pages) {
+    const files = filesOfPage(page.path);
+    const uncommitted = git('status', '--porcelain', '--', ...files) !== '';
+    lastChanged.set(page.path, (uncommitted ? '' : git('log', '-1', '--format=%cI', '--', ...files).slice(0, 10)) || today);
+  }
+} else {
+  console.warn('prerender: no git history here, so sitemap.xml has no <lastmod> dates.');
+}
+
 // --- sitemap.xml and llms.txt ------------------------------------------------------------------------------------
 
+const lastmod = (page) => (lastChanged.has(page.path) ? `<lastmod>${lastChanged.get(page.path)}</lastmod>` : '');
 write(
   'sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
-    .map((page) => `  <url><loc>${canonicalUrl(page)}</loc></url>`)
+    .map((page) => `  <url><loc>${canonicalUrl(page)}</loc>${lastmod(page)}</url>`)
     .join('\n')}\n</urlset>\n`
 );
 
@@ -173,6 +238,8 @@ write(
 Every page is also available as Markdown. The links below go to the Markdown copies; a page's usual address (such as ${siteUrl}/about) gives the same Markdown to requests with \`Accept: text/markdown\`.
 
 Contact: [${person.email}](mailto:${person.email}). Profiles: ${person.profiles.map((profile) => `[${profile.name}](${profile.url})`).join(', ')}.
+
+Agents can also connect to the read-only MCP server at ${mcpServer.url} (Streamable HTTP, no sign-in; [server card](${mcpServer.cardUrl})), which lists the pages and returns any of them as Markdown.
 ${sections
   .map((section) => {
     const lines = pages.filter((page) => page.section === section).map(linkLine);
@@ -181,6 +248,60 @@ ${sections
   })
   .join('')}`
 );
+
+// --- The MCP server ----------------------------------------------------------------------------------------------
+
+// Its card (https://github.com/modelcontextprotocol/experimental-ext-server-card): who it is and where to connect.
+// It is also served at /mcp/server-card (see public/.htaccess), and listed in an AI Catalog, the file agents
+// check to find the servers on a domain.
+const writeJson = (file, data) => {
+  mkdirSync(dirname(resolve(out, file)), { recursive: true });
+  write(file, `${JSON.stringify(data, null, 2)}\n`);
+};
+const cardFile = new URL(mcpServer.cardUrl).pathname.slice(1);
+writeJson(cardFile, {
+  $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+  name: mcpServer.name,
+  version: mcpServer.version,
+  title: mcpServer.title,
+  description: mcpServer.description,
+  websiteUrl: `${siteUrl}/`,
+  repository: { url: sourceUrl, source: 'github', subfolder: 'public' },
+  icons: [
+    { src: `${siteUrl}/logo192.png`, mimeType: 'image/png', sizes: ['192x192'] },
+    { src: `${siteUrl}/favicon.svg`, mimeType: 'image/svg+xml', sizes: ['any'] },
+  ],
+  remotes: [{ type: 'streamable-http', url: mcpServer.url, supportedProtocolVersions: mcpServer.protocolVersions }],
+});
+writeJson('.well-known/ai-catalog.json', {
+  specVersion: '1.0',
+  entries: [
+    {
+      identifier: `urn:air:${new URL(siteUrl).hostname}:mcp:${mcpServer.name.split('/')[1]}`,
+      type: 'application/mcp-server-card+json',
+      url: mcpServer.cardUrl,
+    },
+  ],
+});
+
+// mcp.php gets everything it answers with: the tools, the pages and their Markdown files, and the contact details.
+const phpFile = resolve(out, 'mcp.php');
+const php = readFileSync(phpFile, 'utf8');
+const phpPlaceholder = '{"SITE_FROM_BUILD": true}';
+if (!php.includes(phpPlaceholder)) fail(`public/mcp.php has no ${phpPlaceholder} to replace.`);
+const siteForPhp = JSON.stringify(
+  {
+    server: mcpServer,
+    tools: readTools,
+    pages: pages.map((page) => ({ path: page.path, markdownFile: markdownPath(page).slice(1) })),
+    pageList: pageList(),
+    contact: contactDetails(),
+  },
+  null,
+  2
+);
+// The JSON sits in a PHP nowdoc that ends at a line reading JSON, which JSON.stringify can never write.
+writeFileSync(phpFile, php.replace(phpPlaceholder, () => siteForPhp));
 
 // --- Link headers in .htaccess -----------------------------------------------------------------------------------
 
@@ -214,4 +335,7 @@ for (const file of [...pages.map(fileFor), '404.html']) {
   }
 }
 
-console.log(`prerender: wrote ${pages.length} pages, 404.html, their Markdown copies, sitemap.xml and llms.txt.`);
+console.log(
+  `prerender: wrote ${pages.length} pages, 404.html, their Markdown copies, sitemap.xml (${lastChanged.size} dated), ` +
+    'llms.txt and the MCP server with its card.'
+);

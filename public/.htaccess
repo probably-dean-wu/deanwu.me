@@ -3,6 +3,16 @@
 RewriteEngine On
 ErrorDocument 404 /404.html
 
+# www.deanwu.me shows the same website, so it sends visitors (and search engines) on to deanwu.me, its one
+# address. Otherwise Google finds every page twice and may keep the www copy out of its results.
+RewriteCond %{HTTP_HOST} ^www\.deanwu\.me$ [NC]
+RewriteRule ^ https://deanwu.me%{REQUEST_URI} [R=301,L]
+
+# /mcp is the MCP server (mcp.php) that AI agents connect to, and /mcp/server-card its card, the place MCP
+# suggests for it. The card's main copy is in /.well-known/, where agents look for it on a domain.
+RewriteRule ^mcp$ /mcp.php [L]
+RewriteRule ^mcp/server-card$ /.well-known/mcp/server-card.json [L]
+
 # Text files are UTF-8, so characters like "–" and "∀" arrive intact. LiteSpeed puts AddDefaultCharset on every
 # text type; Apache only on text/html and text/plain, so Markdown gets its own AddCharset. (A charset written into
 # AddType would appear twice on LiteSpeed.)
@@ -43,6 +53,18 @@ RewriteRule ^([a-z0-9-]+)$ /$1.html [L]
   <Files "404.html">
     Header always set Cache-Control "public, max-age=0"
   </Files>
+</IfModule>
+
+# The MCP server card and the AI Catalog that lists it may be read by agents running in any website, and kept for
+# an hour (the MCP server-card rules ask for both).
+<IfModule mod_headers.c>
+  <FilesMatch "^(server-card|ai-catalog)\.json$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET"
+    Header set Access-Control-Allow-Headers "Content-Type, If-None-Match"
+    Header set Access-Control-Expose-Headers "ETag"
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
 </IfModule>
 
 # Links (RFC 8288) that agents can follow without reading the page: each page points to its Markdown copy and to

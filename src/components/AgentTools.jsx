@@ -1,15 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { pages, person, canonicalUrl, fullTitle, markdownPath } from '../site';
+import { pages, canonicalUrl, markdownPath, readTools, pageList, contactDetails } from '../site';
 
-const noInput = { type: 'object', properties: {} };
-const pathInput = {
-  type: 'object',
-  properties: {
-    path: { type: 'string', enum: pages.map((page) => page.path), description: 'Path of the page, such as /about.' },
-  },
-  required: ['path'],
-};
+const tool = (name) => readTools.find((t) => t.name === name);
 
 function findPage(path) {
   const page = pages.find((p) => p.path === path);
@@ -20,7 +13,8 @@ function findPage(path) {
 // WebMCP (https://webmachinelearning.github.io/webmcp/): tools that an AI agent working in the visitor's browser can
 // call, instead of reading the screen. Only browsers with WebMCP turned on have document.modelContext (early
 // versions used navigator.modelContext); everywhere else this does nothing. The tools read this site's own pages
-// or move between them, nothing else.
+// or move between them, nothing else. The reading tools are described in site.js, where the MCP server at /mcp
+// gets the same ones.
 export default function AgentTools() {
   const navigate = useNavigate();
   const navigateRef = useRef(navigate);
@@ -32,25 +26,11 @@ export default function AgentTools() {
 
     const tools = [
       {
-        name: 'list_pages',
-        description: "List the pages of Dean Wu's personal website, with each page's path, title, description and address.",
-        inputSchema: noInput,
-        annotations: { readOnlyHint: true },
-        execute: async () =>
-          JSON.stringify(
-            pages.map((page) => ({
-              path: page.path,
-              title: fullTitle(page),
-              description: page.description,
-              url: canonicalUrl(page),
-            }))
-          ),
+        ...tool('list_pages'),
+        execute: async () => JSON.stringify(pageList()),
       },
       {
-        name: 'read_page',
-        description: 'Get the full text of one page of this website as Markdown.',
-        inputSchema: pathInput,
-        annotations: { readOnlyHint: true },
+        ...tool('read_page'),
         execute: async ({ path }, { signal } = {}) => {
           // The Markdown copies are made by the build, so the dev server (npm start) has none.
           const response = await fetch(markdownPath(findPage(path)), { signal });
@@ -63,7 +43,7 @@ export default function AgentTools() {
       {
         name: 'open_page',
         description: 'Show one page of this website in the current tab.',
-        inputSchema: pathInput,
+        inputSchema: tool('read_page').inputSchema,
         execute: async ({ path }) => {
           const page = findPage(path);
           navigateRef.current(page.path);
@@ -71,11 +51,8 @@ export default function AgentTools() {
         },
       },
       {
-        name: 'get_contact_details',
-        description: "How to contact Dean Wu: his email address and his GitHub and LinkedIn profiles.",
-        inputSchema: noInput,
-        annotations: { readOnlyHint: true },
-        execute: async () => JSON.stringify({ name: person.name, email: person.email, profiles: person.profiles }),
+        ...tool('get_contact_details'),
+        execute: async () => JSON.stringify(contactDetails()),
       },
     ];
 

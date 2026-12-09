@@ -3,6 +3,8 @@
 // Plain data only (no JSX or image imports), so Node scripts can read this file too.
 
 export const siteUrl = 'https://deanwu.me';
+// Where the source code of this website is.
+export const sourceUrl = 'https://github.com/probably-dean-wu/deanwu.me';
 
 export const person = {
   name: 'Dean Wu',
@@ -93,9 +95,23 @@ export const pages = [
     section: 'Notes',
   },
   {
+    path: '/contact',
+    title: 'Contact',
+    description: 'How to get in touch with Dean Wu: email, LinkedIn, GitHub and X.',
+    type: 'ContactPage',
+    section: 'Pages',
+  },
+  {
     path: '/elevator',
     title: 'Elevator',
     description: 'A 2022 school project: a model elevator controlled by an Arduino, with a video of it running.',
+    type: 'WebPage',
+    section: 'Optional',
+  },
+  {
+    path: '/terms',
+    title: 'Terms and Privacy',
+    description: 'The terms for using deanwu.me, how AI may use its content, and what it does with your data (very little).',
     type: 'WebPage',
     section: 'Optional',
   },
@@ -117,13 +133,71 @@ export const fullTitle = (page) => (page.path === '/' ? page.title : `${page.tit
 export const canonicalUrl = (page) => siteUrl + page.path;
 export const markdownPath = (page) => (page.path === '/' ? '/index.html.md' : `${page.path}.md`);
 
+// --- For AI agents -----------------------------------------------------------------------------------------------
+
+// The MCP server at /mcp (public/mcp.php), which lets an AI agent read this site. Its card, at
+// /.well-known/mcp/server-card.json, is written by the build from these details. Raise the version when the tools
+// change. `name` is in reverse-DNS form, as server cards require.
+export const mcpServer = {
+  name: 'me.deanwu/site',
+  title: "Dean Wu's website",
+  version: '1.0.0',
+  description: "Read Dean Wu's personal website as Markdown: his pages, notes and contact details.",
+  instructions: `Reads ${siteUrl}, the personal website of ${person.name}. Call list_pages to see the pages, then read_page for the full text of one as Markdown. get_contact_details says how to reach him.`,
+  url: `${siteUrl}/mcp`,
+  cardUrl: `${siteUrl}/.well-known/mcp/server-card.json`,
+  // Every MCP version the server answers: 2026-07-28 without a handshake, the older ones after `initialize`.
+  protocolVersions: ['2026-07-28', '2025-11-25', '2025-06-18', '2025-03-26'],
+};
+
+// The tools that read this site, offered to agents in two places: in the visitor's browser (WebMCP,
+// components/AgentTools.jsx) and by the MCP server (public/mcp.php). Plain JSON Schema, so the build can hand them
+// to PHP as they are.
+const pathInput = {
+  type: 'object',
+  properties: {
+    path: { type: 'string', enum: pages.map((page) => page.path), description: 'Path of the page, such as /about.' },
+  },
+  required: ['path'],
+};
+export const readTools = [
+  {
+    name: 'list_pages',
+    description: `List the pages of ${person.name}'s personal website, with each page's path, title, description and address.`,
+    inputSchema: { type: 'object', properties: {} },
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: 'read_page',
+    description: 'Get the full text of one page of this website as Markdown.',
+    inputSchema: pathInput,
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: 'get_contact_details',
+    description: `How to contact ${person.name}: his email address, his GitHub and LinkedIn profiles, and the contact page.`,
+    inputSchema: { type: 'object', properties: {} },
+    annotations: { readOnlyHint: true },
+  },
+];
+
+// What list_pages and get_contact_details answer, the same in the browser and from the MCP server.
+export const pageList = () =>
+  pages.map((page) => ({ path: page.path, title: fullTitle(page), description: page.description, url: canonicalUrl(page) }));
+export const contactDetails = () => ({
+  name: person.name,
+  email: person.email,
+  profiles: person.profiles,
+  contactPage: `${siteUrl}/contact`,
+});
+
 // Structured data (schema.org JSON-LD) for a page: who Dean is, the website, and the page itself.
 export function structuredData(page) {
   const personId = `${siteUrl}/#person`;
   const websiteId = `${siteUrl}/#website`;
   const url = canonicalUrl(page);
-  // A profile or about page is mainly about Dean; the others are written by him.
-  const aboutDean = ['ProfilePage', 'AboutPage'].includes(page.type);
+  // A profile, about or contact page is mainly about Dean; the others are written by him.
+  const aboutDean = ['ProfilePage', 'AboutPage', 'ContactPage'].includes(page.type);
 
   return {
     '@context': 'https://schema.org',
