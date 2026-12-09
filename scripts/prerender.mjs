@@ -28,7 +28,7 @@ await build({
   build: { ssr: 'src/entry-server.jsx', outDir: serverOut, emptyOutDir: true, copyPublicDir: false },
 });
 const app = await import(pathToFileURL(resolve(serverOut, 'entry-server.js')).href);
-const { pages, notFound, person, siteUrl, fullTitle, canonicalUrl, markdownPath, headHtml, render } = app;
+const { pages, notFound, person, siteUrl, fullTitle, canonicalUrl, markdownPath, headHtml, render, routePaths } = app;
 
 const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fileFor = (page) => (page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`);
@@ -51,8 +51,7 @@ function pageHtml(page, appHtml) {
     .replace('<div id="root"></div>', () => `<div id="root">${appHtml}</div>`);
 }
 
-// Every page must have exactly one <h1>, and a page listed in site.js without a <Route> in App.jsx would show
-// "Page not found".
+// Every page must have exactly one <h1>.
 function checkPage(name, appHtml) {
   const headings = appHtml.match(/<h1[\s>]/g) ?? [];
   if (headings.length !== 1) fail(`${name} has ${headings.length} <h1> headings instead of one.`);
@@ -60,10 +59,14 @@ function checkPage(name, appHtml) {
 
 // --- Pages -------------------------------------------------------------------------------------------------------
 
+// The pages in src/site.js and the addresses in `routes` in src/App.jsx must be the same list.
+const listed = pages.map((page) => page.path);
+for (const path of routePaths) if (!listed.includes(path)) fail(`${path} is in App.jsx but not in src/site.js.`);
+for (const path of listed) if (!routePaths.includes(path)) fail(`${path} is in src/site.js but not in App.jsx.`);
+
 const rendered = pages.map((page) => {
   const appHtml = render(page.path);
   checkPage(page.path, appHtml);
-  if (appHtml.includes('>Page not found</h1>')) fail(`${page.path} is in src/site.js but has no <Route> in App.jsx.`);
   write(fileFor(page), pageHtml(page, appHtml));
   return { page, appHtml };
 });
