@@ -16,7 +16,7 @@ export const person = {
   ],
 };
 
-// Every page of the site. When adding a page, add its <Route> in App.jsx too; the build checks they match.
+// Every page of the site. When adding a page, add it to `routes` in App.jsx too; the build checks they match.
 // `type` is the schema.org type of the page, `section` groups it in llms.txt.
 export const pages = [
   {

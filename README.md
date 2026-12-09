@@ -24,7 +24,7 @@ npm run preview  # serve the production build
 - `sitemap.xml` and `llms.txt`
 - a `Link` header for each page in `.htaccess`, pointing to its Markdown copy and to `llms.txt`
 
-To add a page, add it to `src/site.js` (title, description) and give it a `<Route>` in `src/App.jsx`; the build stops with an error if the two don't match or a page doesn't have exactly one `<h1>`.
+To add a page, add it to `src/site.js` (title, description) and to `routes` in `src/App.jsx`; the build stops with an error if the two lists differ or a page does not have exactly one `<h1>`.
 
 ## Resume
 

@@ -18,8 +18,23 @@ import Logic from './pages/notes/Logic';
 import { pageFor } from './site';
 import { applyHead } from './head';
 
+// Which page each address shows. Titles and descriptions of the pages are in site.js; the build stops with an error
+// if an address here is missing there, or the other way round.
+export const routes = {
+  '/': Home,
+  '/about': About,
+  '/projects': Projects,
+  '/elevator': Elevator,
+  '/experience': Experience,
+  '/awards': Awards,
+  '/resume': Resume,
+  '/notes': Notes,
+  '/intro-to-proof': IntroToProof,
+  '/sets-and-propositions': SetsAndPropositions,
+  '/logic': Logic,
+};
+
 // The router is added around this by index.jsx in the browser, and by entry-server.jsx when the build writes the pages.
-// Titles and descriptions of the pages are in site.js.
 export default function App() {
   const { pathname } = useLocation();
   useEffect(() => applyHead(pageFor(pathname)), [pathname]);
@@ -28,17 +43,9 @@ export default function App() {
     <>
       <Navbar />
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/projects" element={<Projects />} />
-        <Route path="/elevator" element={<Elevator />} />
-        <Route path="/experience" element={<Experience />} />
-        <Route path="/awards" element={<Awards />} />
-        <Route path="/resume" element={<Resume />} />
-        <Route path="/notes" element={<Notes />} />
-        <Route path="/intro-to-proof" element={<IntroToProof />} />
-        <Route path="/sets-and-propositions" element={<SetsAndPropositions />} />
-        <Route path="/logic" element={<Logic />} />
+        {Object.entries(routes).map(([path, Page]) => (
+          <Route key={path} path={path} element={<Page />} />
+        ))}
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
