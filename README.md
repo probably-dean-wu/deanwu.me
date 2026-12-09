@@ -15,6 +15,17 @@ npm run build    # production build into build/
 npm run preview  # serve the production build
 ```
 
+## Build output
+
+`npm run build` runs Vite, then `scripts/prerender.mjs`, which writes every page's finished HTML into `build/` (`about.html` is served at `/about` by `build/.htaccess`), so search engines and AI agents that don't run JavaScript still get the whole page. React takes over that HTML in the browser. The script also writes, from the page list in `src/site.js`:
+
+- `404.html`, which any other address gets with a 404 status
+- a Markdown copy of each page (`about.md`, and `index.html.md` for the home page), also served at the page's own address to requests with `Accept: text/markdown`
+- `sitemap.xml` and `llms.txt`
+- a `Link` header for each page in `.htaccess`, pointing to its Markdown copy and to `llms.txt`
+
+To add a page, add it to `src/site.js` (title, description) and give it a `<Route>` in `src/App.jsx`; the build stops with an error if the two don't match or a page doesn't have exactly one `<h1>`.
+
 ## Resume
 
 The resume is written in LaTeX at `resume/resume.tex`. The site serves a compiled copy, so after editing it run:
@@ -32,11 +43,12 @@ The resume page itself (`src/pages/Resume.jsx`) is a longer, more detailed versi
 ```
 src/
   pages/       one component per route (Home, About, Projects, Resume, ...)
+  site.js      the list of pages with their titles and descriptions, and structured data
   components/  shared layout pieces (Navbar, Footer, Page, ...)
   data/        project, experience and award listings
   images/      images bundled by Vite
   index.css    all site styles
 public/        files served as-is (resume PDF, favicons, .htaccess)
 resume/        LaTeX source of the resume
-scripts/       build-resume.mjs, used by `npm run resume`
+scripts/       build-resume.mjs (`npm run resume`) and prerender.mjs (part of `npm run build`)
 ```

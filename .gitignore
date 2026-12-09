@@ -21,3 +21,6 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# made during the build by scripts/prerender.mjs, then removed
+/build-ssr

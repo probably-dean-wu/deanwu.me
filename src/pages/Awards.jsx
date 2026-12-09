@@ -8,7 +8,7 @@ export default function Awards() {
   useEscape(open, () => setOpen(null));
 
   return (
-    <Page title="Awards" wide>
+    <Page wide>
       <h1>Awards</h1>
       <p className="lead">Recognition for game development, engineering and academics.</p>
       <div className="grid spaced">

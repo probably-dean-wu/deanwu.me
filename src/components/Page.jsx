@@ -1,9 +1,4 @@
-import { useEffect } from 'react';
-
-export default function Page({ title, wide, children }) {
-  useEffect(() => {
-    document.title = title ? `${title} – Dean Wu` : 'Dean Wu';
-  }, [title]);
-
+// The main area of a page. Titles and descriptions are in site.js.
+export default function Page({ wide, children }) {
   return <main className={wide ? 'page wide' : 'page'}>{children}</main>;
 }

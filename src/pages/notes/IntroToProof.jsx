@@ -3,7 +3,7 @@ import Page from '../../components/Page';
 
 export default function IntroToProof() {
   return (
-    <Page title="Intro to Proof">
+    <Page>
       <h1>Introduction to Proofs</h1>
       <ul className="link-list">
         <li><Link to="/sets-and-propositions">Sets and Propositions</Link></li>

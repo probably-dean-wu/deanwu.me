@@ -1,7 +1,9 @@
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Page from './components/Page';
+import AgentTools from './components/AgentTools';
 import Home from './pages/Home';
 import About from './pages/About';
 import Projects from './pages/Projects';
@@ -13,10 +15,17 @@ import Notes from './pages/notes/Notes';
 import IntroToProof from './pages/notes/IntroToProof';
 import SetsAndPropositions from './pages/notes/SetsAndPropositions';
 import Logic from './pages/notes/Logic';
+import { pageFor } from './site';
+import { applyHead } from './head';
 
+// The router is added around this by index.jsx in the browser, and by entry-server.jsx when the build writes the pages.
+// Titles and descriptions of the pages are in site.js.
 export default function App() {
+  const { pathname } = useLocation();
+  useEffect(() => applyHead(pageFor(pathname)), [pathname]);
+
   return (
-    <BrowserRouter>
+    <>
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
@@ -33,13 +42,14 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
-    </BrowserRouter>
+      <AgentTools />
+    </>
   );
 }
 
 function NotFound() {
   return (
-    <Page title="Page not found">
+    <Page>
       <h1>Page not found</h1>
       <p className="lead">This page doesn't exist or has moved.</p>
       <Link to="/">Go to the home page →</Link>

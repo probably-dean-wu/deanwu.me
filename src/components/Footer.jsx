@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 const socials = [
   ['Instagram', 'https://www.instagram.com/probably_dean_wu/'],
   ['Facebook', 'https://www.facebook.com/almighty.dean.wu'],
@@ -8,6 +10,10 @@ const socials = [
 ];
 
 export default function Footer() {
+  // The page's HTML is written at build time, so it starts with that year and catches up once the page has loaded.
+  const [year, setYear] = useState(__BUILD_YEAR__);
+  useEffect(() => setYear(new Date().getFullYear()), []);
+
   return (
     <footer className="footer">
       <div className="footer-inner">
@@ -16,7 +22,7 @@ export default function Footer() {
             <a key={name} href={href} target="_blank" rel="noreferrer">{name}</a>
           ))}
         </nav>
-        <p>Copyright © {new Date().getFullYear()} deanwu.me</p>
+        <p>Copyright © {year} deanwu.me</p>
       </div>
     </footer>
   );

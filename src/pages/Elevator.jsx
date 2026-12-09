@@ -2,7 +2,7 @@ import Page from '../components/Page';
 
 export default function Elevator() {
   return (
-    <Page title="Elevator">
+    <Page>
       <p className="eyebrow">2022</p>
       <h1>Elevator with Arduino</h1>
       <p className="lead">

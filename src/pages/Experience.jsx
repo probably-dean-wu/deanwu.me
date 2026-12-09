@@ -3,7 +3,7 @@ import { experience } from '../data/experience';
 
 export default function Experience() {
   return (
-    <Page title="Experience">
+    <Page>
       <h1>Experience</h1>
       <ol className="timeline">
         {experience.map((item) => (

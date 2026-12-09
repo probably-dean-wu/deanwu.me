@@ -31,7 +31,7 @@ export default function Resume() {
   useEscape(preview, () => setPreview(false));
 
   return (
-    <Page title="Resume">
+    <Page>
       <div className="title-row">
         <h1>Dean Wu</h1>
         <button className="icon-button" aria-label="Preview and download resume" title="Preview and download" onClick={() => setPreview(true)}>
