@@ -193,9 +193,12 @@ export const contactDetails = () => ({
   contactPage: `${siteUrl}/contact`,
 });
 
-// Structured data (schema.org JSON-LD) for a page: who Dean is, the website, and the page itself.
+// Structured data (schema.org JSON-LD) for a page: who Dean is, the website and its publisher, and the page itself.
+// The publisher is an Organization because tools that check websites for AI agents expect one. It is named
+// deanwu.me, as in the footer's copyright line, not Dean Wu, so search engines don't mistake Dean for a company.
 export function structuredData(page) {
   const personId = `${siteUrl}/#person`;
+  const organizationId = `${siteUrl}/#organization`;
   const websiteId = `${siteUrl}/#website`;
   const url = canonicalUrl(page);
   // A profile, about or contact page is mainly about Dean; the others are written by him.
@@ -215,12 +218,31 @@ export function structuredData(page) {
         sameAs: person.profiles.map((profile) => profile.url),
       },
       {
+        '@type': 'Organization',
+        '@id': organizationId,
+        name: new URL(siteUrl).hostname,
+        url: `${siteUrl}/`,
+        description: `The personal website of ${person.name}, with his projects, experience, awards, resume and study notes.`,
+        logo: { '@type': 'ImageObject', url: `${siteUrl}/logo512.png`, width: 512, height: 512 },
+        email: `mailto:${person.email}`,
+        contactPoint: {
+          '@type': 'ContactPoint',
+          contactType: 'general enquiries',
+          email: person.email,
+          url: `${siteUrl}/contact`,
+          availableLanguage: 'en',
+        },
+        founder: { '@id': personId },
+        sameAs: [sourceUrl],
+      },
+      {
         '@type': 'WebSite',
         '@id': websiteId,
         url: `${siteUrl}/`,
         name: person.name,
         inLanguage: 'en',
         author: { '@id': personId },
+        publisher: { '@id': organizationId },
       },
       {
         '@type': page.type,
