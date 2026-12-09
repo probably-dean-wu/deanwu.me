@@ -16,7 +16,7 @@ export default function Home() {
         </p>
         <nav className="quick-links">
           <a href="https://github.com/probably-dean-wu" target="_blank" rel="noreferrer">GitHub ↗</a>
-          <a href="https://www.linkedin.com/in/dean-wu-86ba0b252/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+          <a href="https://www.linkedin.com/in/deanwume/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
           <a href="mailto:thisisdeanwu@gmail.com">Email ↗</a>
           <Link to="/resume">Resume →</Link>
         </nav>

@@ -14,14 +14,14 @@ export const person = {
   // The work profiles given to agents (llms.txt, the Markdown copies and the agent tools).
   profiles: [
     { name: 'GitHub', url: 'https://github.com/probably-dean-wu' },
-    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/dean-wu-86ba0b252/' },
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/deanwume/' },
   ],
   // Every account of Dean's: linked in the footer, and named in the structured data (schema.org sameAs) so search
   // engines know they all belong to the same Dean Wu as this website.
   socials: [
     { name: 'Instagram', url: 'https://www.instagram.com/probably_dean_wu/' },
     { name: 'Facebook', url: 'https://www.facebook.com/almighty.dean.wu' },
-    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/dean-wu-86ba0b252/' },
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/deanwume/' },
     { name: 'X', url: 'https://twitter.com/Dean_Wu1' },
     { name: 'GitHub', url: 'https://github.com/probably-dean-wu' },
   ],
