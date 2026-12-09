@@ -148,6 +148,8 @@ export const mcpServer = {
   cardUrl: `${siteUrl}/.well-known/mcp/server-card.json`,
   // Every MCP version the server answers: 2026-07-28 without a handshake, the older ones after `initialize`.
   protocolVersions: ['2026-07-28', '2025-11-25', '2025-06-18', '2025-03-26'],
+  // What it offers (MCP capabilities): tools only, and the list never changes while the site is live.
+  capabilities: { tools: { listChanged: false } },
 };
 
 // The tools that read this site, offered to agents in two places: in the visitor's browser (WebMCP,

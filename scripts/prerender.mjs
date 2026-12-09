@@ -253,7 +253,8 @@ ${sections
 
 // Its card (https://github.com/modelcontextprotocol/experimental-ext-server-card): who it is and where to connect.
 // It is also served at /mcp/server-card (see public/.htaccess), and listed in an AI Catalog, the file agents
-// check to find the servers on a domain.
+// check to find the servers on a domain. The v1 card format leaves capabilities to the live server, but tools that
+// follow the earlier SEP-1649 draft look for them in the card, so they are added too: the same ones mcp.php gives.
 const writeJson = (file, data) => {
   mkdirSync(dirname(resolve(out, file)), { recursive: true });
   write(file, `${JSON.stringify(data, null, 2)}\n`);
@@ -272,6 +273,7 @@ writeJson(cardFile, {
     { src: `${siteUrl}/favicon.svg`, mimeType: 'image/svg+xml', sizes: ['any'] },
   ],
   remotes: [{ type: 'streamable-http', url: mcpServer.url, supportedProtocolVersions: mcpServer.protocolVersions }],
+  capabilities: mcpServer.capabilities,
 });
 writeJson('.well-known/ai-catalog.json', {
   specVersion: '1.0',
